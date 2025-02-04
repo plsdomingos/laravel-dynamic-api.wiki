@@ -154,7 +154,7 @@ Example:
 
 ## Validation rules
 
-Inside the model, all fields to be validated must be inserted in the constant `VALIDATION_RULES` inside the res+ective execution type.
+Inside the model, all fields to be validated must be inserted in the constant `VALIDATION_RULES` where the key is the execution type.
 The difference between these rules and [laravel validation rules](https://laravel.com/docs/10.x/validation) is the additional rules that we can add and create dynamically and add or remove fields from the request depending on the profile.
 
 All executions are made with the validated data. That means some fields from the request can be removed because of the validations.
@@ -215,7 +215,7 @@ The generic rules defined are:
 
 - `unique_locale`: This rule guarantees the field is not created or updated with the same value as others in the database
 
-To create a specific rule in the model. The function `generateSpecificRules`, must be overwritten inside the model.
+To create a specific rule in the model. The function [`generateSpecificRules`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php), must be overwritten inside the model.
 
 ```php
     /**
@@ -229,7 +229,7 @@ To create a specific rule in the model. The function `generateSpecificRules`, mu
 
 ### Profiles
 
-This option removes some fields from the data if the user doesn't have the corresponding role. Leave the option empty means only the `super_admin` can use that field.
+This option removes some fields from the data if the user doesn't have the corresponding role. Leaving the option empty means only the `super_admin` can use that field.
 
 # Other options
 
