@@ -4,9 +4,9 @@ Document scope is explain how to configure and add validation per execution type
 
 # Execution types
 
-The execution type is defined dynamically using the name of the route. The file [`dynamic_routes.php`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Routes/dynamic_routes.php) file includes all dynamic routes configured by default. It's possible to configure other routes and use the same execution type (route name) or when the function [`execute`](https://github.com/eduwo/eduwo.ch-api-backend/blob/main/src/Controllers/AbstractController.php) is called add the execution type in the parameters.
+The execution type is defined dynamically using the name of the route. The file [`dynamic_routes.php`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Routes/dynamic_routes.php) file includes all dynamic routes configured by default.
 
-By default, the existing execution types are: `index`, `show`, `store`, `update`, `destroy`, `function`, `functionModel`, `bulkUpdate`, `bulkDestroy`, `relationIndex`, `relationShow`, `relationStore`, `relationUpdate`, `relationDestroy`, `relationFunction`, `relationBulkUpdate`, `relationBulkDestroy`, `relationFunctionModel`.
+By default, the existing execution types are: `index`, `show`, `export`, `store`, `update`, `destroy`, `function`, `functionModel`, `bulkUpdate`, `bulkDestroy`, `relationIndex`, `relationShow`, `relationStore`, `relationUpdate`, `relationDestroy`, `relationFunction`, `relationBulkUpdate`, `relationBulkDestroy`, `relationFunctionModel`.
 
 Crud Endpoints:
 
@@ -14,6 +14,7 @@ Crud Endpoints:
 | - | - | - |
 | GET | /`modelClass` | `index`
 | GET | /`modelClass`/`model` | `show`
+| GET | /`modelClass`/`export` | `export`
 | PUT | /`modelClass`/`model` | `update`
 | POST | /`modelClass` | `store`
 | PUT | /`modelClass` | `bulkUpdate`
@@ -62,6 +63,7 @@ Example:
         // CRUD
         'index' => [ /** OPTIONS */ ],
         'show' => [ /** OPTIONS */ ],
+        'export' => [ /** OPTIONS */ ],
         'store' => [ /** OPTIONS */ ],
         'update' => [ /** OPTIONS */ ],
         'destroy' => [ /** OPTIONS */ ],
@@ -136,17 +138,17 @@ Example:
 
 Inside the model, it's possible to overwrite the function [`isAllowed`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php) and create some personalized validation per model. By default the function return `true`, if returns `false`, the execution is not allowed.
 
-# Request validation rules
+# Request validation
 
-Per execution type, we can define the request rules to validate the data before the execution. The rules must be added inside the model.
+Before executing any function the request is validated. By default, all PUT or POST requests have mandatory rules, but that can be allowed or disallowed per execution type. The rules are defined inside the model per execution type.
 
-The option `'mandatory_rules'` in the execution type means the request validation rules are mandatory. If the rule is generic, this block the developers create models without validation rules.
+The option `'mandatory_rules'` in the execution type means the request validation rules are mandatory. If the rule is generic, this blocks the developers create executions without rules.
 
 Example:
 
 ```php
     const EXECUTION_TYPES = [
-        'store' => [ 'authentication' => true, 'profiles' => ['school_admin'], 'mandatory_rules' ],
+        'store' => [ 'authentication' => true, 'profiles' => ['school_admin'], 'mandatory_rules' => true ],
     ];
 ```
 
