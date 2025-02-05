@@ -8,13 +8,11 @@ All possible configurations will be explained in detail below.
 
 # Execution types
 
-The execution type is defined dynamically using the name of the route. The file [`dynamic_routes.php`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Routes/dynamic_routes.php) file includes all dynamic routes configured by default.
+The execution type is defined dynamically using the name of the route. The file [`dynamic_routes.php`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Routes/dynamic_routes.php).
 
-By default, the existing execution types are: `index`, `show`, `export`, `store`, `update`, `destroy`, `function`, `functionModel`, `bulkUpdate`, `bulkDestroy`, `relationIndex`, `relationShow`, `relationStore`, `relationUpdate`, `relationDestroy`, `relationFunction`, `relationBulkUpdate`, `relationBulkDestroy`, `relationFunctionModel`.
+RESTFul APIs:
 
-Crud Endpoints:
-
-| Method | Route | Description |
+| Method | Route | NAme|
 | - | - | - |
 | GET | /`modelClass` | `index`
 | GET | /`modelClass`/`model` | `show`
@@ -27,9 +25,9 @@ Crud Endpoints:
 | POST | /`modelClass`/`exec`/`function` | `function`
 | POST | /`modelClass`/`model`/`exec`/`function` | `functionModel`
 
-Relation Crud Endpoints:
+RESTFull APIs for relations:
 
-| Method | Route | Description |
+| Method | Route | Name |
 | - | - | - |
 | GET | /`modelClass`/`model`/`relation` | `relationIndex`
 | GET | /`modelClass`/`model`/`relation`/`relationModel` | `relationShow`
