@@ -39,14 +39,14 @@ RESTFull APIs for relations:
 | POST | /`modelClass`/`relation`/`exec`/`function` | `relationFunction`
 | POST | /`modelClass`/`relation`/`relationModel`/`exec`/`function` | `relationFunctionModel`
 
-# Generic validation
+# Execution validations
 
-The function [`validateExecution`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Traits/EngineValidationFunctions.php) is executed inside the constructor of the [ControllerExecution](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Controllers/ControllerExecution.php). This function does 4 validations:
+The [`validateExecution`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Traits/EngineValidationFunctions.php) function is called within the constructor of the [ControllerExecution](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Controllers/ControllerExecution.php). This function performs 4 key validations:
 
-1. If the execution type is allowed. By default, the index and show are allowed.
-2. If authentication is needed to execute. By default, it's not needed.
-3. If the user profile is allowed to execute. This validation is applied only if the authentication is needed, the super_admin profile is always allowed. By default, the index and show types are allowed for all profiles.
-4. Personalized validations. Validations created by the user and configured inside the model.
+1. **Execution Type Allowed** – Checks if the execution type is allowed. By default, index and show are allowed.
+2. **Authentication Requirement** – Verifies if authentication is required to execute the action. By default, no authentication is needed.
+User Profile Permissions – Determines if the user's profile is allowed to execute the action. This validation is applied only if authentication is required. The super_admin profile is always allowed. By default, index and show actions are allowed for all profiles.
+Custom Validations – Validations defined by the user and configured within the model.
 
 Execute validations can be configured generically or specifically by type per model. Below it's possible to see how to configure these validations
 
