@@ -52,7 +52,7 @@ Example:
 
 ```php
     protected $fillable = self::FIELDS;
-    const FIELDS = ['id', 'premium'];
+    const FIELDS = ['id', 'premium', 'title', 'description'];
 ;
 ```
 
@@ -73,50 +73,37 @@ Tipp: Since PHP 8.2 it's possible to add an array constant inside another array 
 
 
 ```php
-    protected $fillable = School::FIELDS;
+    protected $fillable = self::FIELDS;
     const FIELDS = [
-        ...School::TRANSLATED_FIELDS,
-        'id',
-        'created_at',
-        'updated_at',
-        'premium',
-        'public_email',
+        ...self::TRANSLATED_FIELDS,
+        'id', 'premium'
     ];
 
-    protected $translatedAttributes = School::TRANSLATED_FIELDS;
-    const TRANSLATED_FIELDS = [
-        'name',
-        'short_name',
-        'description',
-    ];
+    protected $translatedAttributes = self::TRANSLATED_FIELDS;
+    const TRANSLATED_FIELDS = ['title', 'description'];
 ```
 
 ## Appends
 
-In laravel the appends must be inside the variable `$appends`. In this case, the appends must be inside the constant `APPEND_FIELDS` and the variable `$appends` will be equal to that constant.
+In Laravel, appended fields must be defined inside the `$appends` variable. However, in this case, they should be placed inside the `APPEND_FIELDS` constant, and `$appends` should reference that constant.
 
 Example in model school:
 
 ```php
-    protected $appends = School::APPEND_FIELDS;
-    const APPEND_FIELDS = [
-        'public_url',
-    ];
+    protected $appends = self::APPEND_FIELDS;
+    const APPEND_FIELDS = ['my_append'];
 ```
 
-All appends must have the correspondent function. Check [laravel documentation](https://laravel.com/docs/10.x/eloquent-serialization).
+All appends must have the correspondent function. Check [laravel documentation](https://laravel.com/docs/11.x/eloquent-serialization#appending-values-to-json).
 
 ## With fields
 
-The relationships must be inside the constant `WITH_FIELDS`. In this case we will not assign the values of this constant to a variable, because the relations must be returned only if it's necessary.
+Model relationships should be defined inside the `WITH_FIELDS` constant. However, unlike other field types, the values of this constant should not be assigned to a variable. Relationships will be returned only when needed, allowing for more efficient queries.
 
 Example in model school:
 
 ```php
-    const WITH_FIELDS = [
-        'courses',
-        'awards',
-    ];
+    const WITH_FIELDS = ['my_belongs_to','my_has_many'];
 ```
 
-All relationships must have the correspondent function. Check [laravel documentation](https://laravel.com/docs/10.x/eloquent-relationships).
+All relationships must have a correspondent function. Check [laravel documentation](https://laravel.com/docs/11.x/eloquent-relationships#main-content).
