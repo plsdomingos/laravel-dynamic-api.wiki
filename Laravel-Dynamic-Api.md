@@ -1,12 +1,10 @@
 # Scope
 
-The scope of this project is to develop a backend using Laravel as the foundation. This project does not include Laravel's view layer, so any necessary frontend must be developed separately.
+Imagine a Laravel-based backend where all RESTful APIs related to a model and its relationships just work—like magic—without writing a single line of code in routes or controllers.
 
-The main goal is to minimize the amount of code. APIs are automatically generated when a model is created, eliminating the need to manually define routes or controllers.
+That's exactly what Laravel Dynamic API provides.
 
-Additionally, it is possible to control requests, outputs, permissions, and available routes. It's also possible to execute specific functions directly within the model.
-
-This project also allows for the development of a shared model that can be used by multiple backends.
+Our goal is to minimize the amount of code and manage everything directly from the model or the request.
 
 # Main features
 
