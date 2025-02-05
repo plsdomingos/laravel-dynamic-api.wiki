@@ -1,8 +1,8 @@
 # Scope
 
-The purpose of this document is to explain how to construct the models and configure them so that they can be used properly by the engine.
+The purpose of this document is to guide you through building and configuring models to ensure seamless integration with Laravel Dynamic API.
 
-To know more about models, please also read [laravel documentation](https://laravel.com/docs/10.x/eloquent).
+To learn more about models, please also read [laravel documentation](https://laravel.com/docs/11.x/eloquent).
 
 # Create a new model
 
