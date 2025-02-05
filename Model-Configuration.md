@@ -6,17 +6,25 @@ To learn more about models, please also read [laravel documentation](https://lar
 
 # Create a new model
 
-All models must extend the 'Model' class from the 'EduwoBackendEngine\Models' namespace. As you may know, one of the goals of the Eduwo Backend Engine is to run CRUD endpoints related to models and relationships by only creating models and adding all necessary configurations inside them. However, in order for this to work, certain rules must be followed.
+All models must extend the [`Model`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php) class from the `LaravelDynamicApi\Models` namespace. 
 
-The models can be created using the make:model PHP command. For example, to create the 'school' model, we can run the command php artisan make:model school.
+As you may know, one of the key goals of Laravel Dynamic API is to automatically handle RESTful APIs for models and their relationships—without the need for routes or controllers—by simply defining and configuring the models themselves.
 
-The model's default namespace is `App\Models`, but the value can be configured in the configuration file `backend-engine.php` using the string field `models_namespace`, for example `'models_namespace' => '\EduwoModel\Models\\'`.
+However, for this to work seamlessly, certain rules must be followed.
 
-All classes that use a different namespace must be also added in the configuration file `backend-engine.php` inside the array field `dynamic_route_modules` with the name and the class name, for example:
+The models can be created manually using the [`make:model`](https://laravel.com/docs/11.x/eloquent#generating-model-classes) command.
+
+By default, models are placed in the `App\Models` namespace. However, this can be customized in the  `laravel-dynamic-api.php` configuration file by setting the `models_namespace` key. For example 
+
+```php
+models_namespace' => '\MyProject\Models\\'
+```
+
+If a model uses a namespace different from the default, it must be added to the `laravel-dynamic-api.php` configuration file using the key `dynamic_route_modules` with the name and the class name. This ensures the Laravel Dynamic API recognizes it properly. For example:
 
 ```php
     'dynamic_route_modules' => [
-        'school' => \MyApp\Models\School::class
+        'my_model' => \MyApp\Models\MyModel::class
     ],
 ```
 
