@@ -46,37 +46,27 @@ In general, there are four types of fields:
 
 ## Main Fields
 
-In laravel the main fields must be inside the variable `$fillable`. In this case, the fields must be inside the constant `FIELDS` and the variable `$fillable` will be equal to that constant.
+In Laravel, main fields must be defined inside the `$fillable` variable. However, in this case, they should be placed inside the `FIELDS` constant, and `$fillable` should reference that constant.
 
-Example in model school:
+Example:
 
 ```php
-    protected $fillable = School::FIELDS;
-    const FIELDS = [
-        'id',
-        'created_at',
-        'updated_at',
-        'premium',
-        'public_email',
-        'name',
-        'short_name',
-        'description',
-    ];
+    protected $fillable = self::FIELDS;
+    const FIELDS = ['id', 'premium'];
+;
 ```
 
 ## Translated fields
 
-In laravel with the extension `"astrotomic/laravel-translatable"` requires a variable called `$translatedAttributes` in the model with all translated fields inside. In this case, the fields must be inside the constant `TRANSLATED_FIELDS` and the variable `$translatedAttributes` will be equal to that constant.
+When using the [astrotomic/laravel-translatable](https://github.com/Astrotomic/laravel-translatable package, the model must include a `$translatedAttributes` variable containing all translated fields.
 
-Example in model school:
+In this case, the fields should be placed inside the `TRANSLATED_FIELDS` constant, and `$translatedAttributes` should reference that constant.
+
+Example:
 
 ```php
-    protected $translatedAttributes = School::TRANSLATED_FIELDS;
-    const TRANSLATED_FIELDS = [
-        'name',
-        'short_name',
-        'description',
-    ];
+    protected $translatedAttributes = self::TRANSLATED_FIELDS;
+    const TRANSLATED_FIELDS = ['title', 'description'];
 ```
 
 Tipp: Since PHP 8.2 it's possible to add an array constant inside another array constant in compilation time. So the previous code can be simplified like this:
