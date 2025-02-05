@@ -28,14 +28,21 @@ If a model uses a namespace different from the default, it must be added to the 
     ],
 ```
 
-The engine is ready to receive translations using the library [astrotomic/laravel-translatable](https://github.com/Astrotomic/laravel-translatable). The translations tables must have the singular name of "main table" with the sufix `_translations`. Using the school's example. The main table must be `schools`, the translation table must be`school_translations`, the models must be `School.php` and `SchoolTranslation.php`.
+Laravel Dynamic API atively supports translations using the [astrotomic/laravel-translatable](https://github.com/Astrotomic/laravel-translatable) library. 
+
+Translation tables must follow a specific naming pattern: they should use the singular form of the main table's name with the `_translations` suffix. For example:
+
+If the main table is my_models, the translation table must be my_model_translations.
+The corresponding models should be MyModel.php and MyModelTranslation.php.
+
+Read more in the official [documentation](https://docs.astrotomic.info/laravel-translatable).
 
 In general, there are four types of fields:
 
-- **Main Fields**: These are the fields that include the columns in both the main table and the translation table.
-- **Translated Fields**: These are the fields that are located only in the translation table.
-- **Appends**: These are additional fields that are added to the output.
-- **With Fields**: These are the fields that represent model relationships."
+- **Main Fields**: All columns joined from the main table and translations
+- **Translated Fields**: Columns that exist only in the translation table.
+- **Appends**: Additional fields dynamically added to the output.
+- **With Fields**: Fields representing model relationships.
 
 ## Main Fields
 
