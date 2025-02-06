@@ -180,54 +180,37 @@ Inside the model, it's possible to overwrite the function [`isAllowed`](https://
 
 # Request validation
 
-Before executing any function the request is validated. By default, all PUT or POST requests have mandatory rules, but that can be allowed or disallowed per execution type. The rules are defined inside the model per execution type.
+Before executing any function the request is validated. By default, PUT, and POST actions have mandatory rules.
 
-The option `'mandatory_rules'` in the execution type means the request validation rules are mandatory. If the rule is generic, this blocks the developers create executions without rules.
+It's possible to define if the rules are mandatory or not per execution type using the execution types options.
+
+The option is `'mandatory_rules'` and it should be `true` or `false`. This blocks the developers allow some actions without rules.
 
 Example:
+
+```php
+    'execution_types' => [
+        'put' => [ 'authentication' => true, 'profiles' => ['update_admin'], 'mandatory_rules' => false ],
+    ];
+```
 
 ```php
     const EXECUTION_TYPES = [
-        'store' => [ 'authentication' => true, 'profiles' => ['school_admin'], 'mandatory_rules' => true ],
+        'store' => [ 'authentication' => true, 'profiles' => ['store_admin'], 'mandatory_rules' => true ],
     ];
 ```
 
-## Validation rules
+The constant to define the validation rules is `VALIDATION_RULES` and needs to be defined model by model. It's not possible to define the rules globally.
 
-Inside the model, all fields to be validated must be inserted in the constant `VALIDATION_RULES` where the key is the execution type.
-The difference between these rules and [laravel validation rules](https://laravel.com/docs/10.x/validation) is the additional rules that we can add and create dynamically and add or remove fields from the request depending on the profile.
+The validations rules include three different groups of validations:
 
-All executions are made with the validated data. That means some fields from the request can be removed because of the validations.
+1. **Laravel Rules** - Laravel includes a lot of [validation rules](https://laravel.com/docs/11.x/validation). All of them can be defined in our validation rules
+2. **Specific Rules** - It's possible to customize rules per field
+3. **Profiles** - By `super_admin` can store or update all fields. To allow that for other profiles it's necessary to configure that field by field.
 
-All rules must be inside the constant `VALIDATION_RULES` with this structure:
+## 1. Validation rules
 
-```php
-    const VALIDATION_RULES = [
-        '/** Execution Type */' =>
-        [
-            '/** Field name */' => ['laravel_rules' => ['/** Laravel Rules */'], 'specific_rules' = ['/** Specific Rule */'], 'profiles' => ['/** Allowed profiles */']],
-        ]
-    ];
-```
-
-Example:
-
-```php
-    const VALIDATION_RULES = [
-        'store' =>
-        [
-            'name' => ['laravel_rules' => ['required|string'], 'specific_rules' => ['unique_locale'], 'profiles' => ['school_admin']],
-            'abbreviation' => ['laravel_rules' => ['required|string'], 'specific_rules' => ['unique_locale'], 'profiles' => ['school_admin']],
-            'school_type_id' => ['laravel_rules' => ['required|integer|exists:school_types,id'], 'profiles' => ['school_admin']],
-        ]
-    ];
-```
-
-
-If only [laravel rules](https://laravel.com/docs/10.x/validation) are used it's not necessary respect the previous structure. It's possible define the rules with a string like explained in the laravel documentation.
-
-
-The next two examples does the same validations:
+To know more about validation rules, please read Laravel documentation about [validation rules](https://laravel.com/docs/11.x/validation). If you use only Laravel validation rules you can add directly to the field without any extra parameters. For example the that two configurations do exactly the same:
 
 ```php
     const VALIDATION_RULES = [
@@ -247,36 +230,133 @@ The next two examples does the same validations:
     ];
 ```
 
-### Specific rules
+## 2. Specific rules
 
-The specific rules can be generic or defined inside the model.
-
-The generic rules defined are:
+It's possible to create specific rules generic or specific per model. At this moment only one rule is defined generic:
 
 - `unique_locale`: This rule guarantees the field is not created or updated with the same value as others in the database
 
 To create a specific rule in the model. The function [`generateSpecificRules`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php), must be overwritten inside the model.
 
+For example, if you want to create a rule to disallow URLs in a specific field when the field changes except for super admins, you can create the rule like this:
+
+MyModel.php
+
 ```php
-    /**
-     * Generate specific rules inside the model.
-     */
-    public static function generateSpecificRules(string $type, Request $request, array $rule): array
-    {
-        return [];
+    const VALIDATION_RULES = [
+        'store' =>
+        [
+            'description' => ['laravel_rules' => ['required|string'], 'specific_rules' => ['disallow_urls'], 'profiles' => ['create_admin']],
+        ]
+    ];
+
+    public static function generateSpecificRules(
+        string $field,
+        string $type,
+        Request $request,
+        string $modelClass,
+        string $modelName,
+        object | null $model,
+        string | null $relationClass,
+        string | null $relationName,
+        object | null $relationModel,
+        string $locale,
+        object | null $authUser,
+        array $rule,
+        string $modelTable,
+        string | null $modelTranslationTable,
+    ): array {
+        $rules = [];
+        if (in_array('disallow_urls', $rule['specific_rules'])) {
+            if (
+                !$authUser->isSuperAdmin() &&
+                $request->$field !== $model->$field
+            ) {
+                $rules = array_merge($rules, [new DisallowURLs()]);
+            }
+        }
+
+        return $rules;
     }
 ```
 
-### Profiles
+DisallowURLs.php
+
+```php
+<?php
+
+namespace MyApp\Rules;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+
+class DisallowURLs implements ValidationRule
+{
+    /**
+     * Run the validation rule.
+     *
+     * @param  \Closure(string): \Illuminate\Translation\PotentiallyTranslatedString  $fail
+     */
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (str_contains($value, 'http:') || str_contains($value, 'https:') || str_contains($value, 'www.')) {
+            $fail('validation.disallow_urls')->translate();
+        }
+    }
+}
+```
+
+## 3. Profiles
 
 This option removes some fields from the data if the user doesn't have the corresponding role. Leaving the option empty means only the `super_admin` can use that field.
 
-# Other options
+With this configuration, we make sure the field `premium` will not be updated if the authenticated user is not a `super_admin` even if it's sent on the request.
 
-## Output
+```php
+    const VALIDATION_RULES = [
+        'store' =>
+        [
+            'name' => ['laravel_rules' => ['required|string'], 'specific_rules' => ['unique_locale'], 'profiles' => ['create_admin']],
+            'description' => ['laravel_rules' => ['required|string'], 'specific_rules' => ['disallow_urls'], 'profiles' => ['create_admin']],
+            'premium' => ['laravel_rules' => ['required|boolean']],
+        ]
+    ];
+```
 
-It's possible to define with kind of output is returned per execution type with the options `output:simplified`, `output:complete` or `output:extensive`. Know more about outputs by reading the [output and return document](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Output-and-return).
+# Retunred output
 
-## Return codes
+By default, `index`, `bulkUpdate`, `relationIdex`, and `relationBulkUpdate` action returns a simplified output, `show`, `store`, `update`, `destroy``relationShow`, `relationUpdate`, `relationStore`, and `relationDestroy` returns a complete output. 
 
-It's possible to define the return HTTP code defining the option `return` per execution type. The available options are: `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable` and `return:unprocessable_entiry`. Know more about return codes by reading the [output and return document](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Output-and-return).
+It's possible to define with kind of output is returned per execution type with the options `output:simplified`, `output:complete` or `output:extensive`. Know more about outputs by reading the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
+
+You can configure locally and generic 
+
+```php
+    'execution_types' => [
+        'show' => [ 'output:simplified' ],
+    ];
+```
+
+```php
+    const EXECUTION_TYPES = [
+        'index' => [ 'output:complete' ],
+    ];
+```
+
+# HTTP codes
+
+It's possible to define the return HTTP code defining the option `return` per execution type. The available options are: `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable` and `return:unprocessable_entiry`. Know more about return codes by reading the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
+
+You can configure locally and generic 
+
+```php
+    'execution_types' => [
+        'store' => [ 'output:ok' ],
+    ];
+```
+
+```php
+    const EXECUTION_TYPES = [
+        'index' => [ 'output:forbidden' ],
+    ];
+```
