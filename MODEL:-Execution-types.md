@@ -2,7 +2,7 @@
 
 All [actions](https://laravel.com/docs/11.x/controllers#basic-controllers) handled by Laravel are supported, except for the `create` action, since Laravel Dynamic API does not handle the view part of Laravel.
 
-FFrom the model, you can configure whether to allow, allow with restrictions, or block specific actions.
+From the model, you can configure whether to allow, allow with restrictions, or block specific actions.
 
 All possible configurations will be explained in detail below.
 
