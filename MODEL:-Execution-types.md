@@ -52,17 +52,24 @@ Execute validations can be configured generically or specifically by type per mo
 
 ## 1. Execution type allowed
 
+Execution types can be configured in two ways:
+
+* **Generic Configuration** – Defined in the `laravel-dynamic-api.php` configuration file, applying to all models.
+* **Local (Per-Model) Configuration** – Defined inside individual models, overriding the generic settings.
+
+By default all GET endpoints are allowed. PUT, POST, and DELETE are blocked.
+
 ### Generic configuration
 
-The generic way to allow execution types is using the configuration file `laravel-dynamic-api.php`. The type name must be inserted inside the array field `execution_types`. If the execution type has options, it must be defined as a key with the respective array of options.
+The generic way to allow execution types is using the `laravel-dynamic-api.php` configuration file.
 
-If not defined the `index` and `show` execution types are allowed by default. If defined, all kinds of allowed execution types must be inserted in the `execution_types` field.
+* To allow some execution type, the name of the action must be a key of the array `execution_types`.
 
-Example:
+Example: 
 
 ```php
     'execution_types' => [
-        // CRUD
+        // RESTFul
         'index' => [ /** OPTIONS */ ],
         'show' => [ /** OPTIONS */ ],
         'export' => [ /** OPTIONS */ ],
@@ -88,11 +95,12 @@ Example:
     ],
 ```
 
-### Specific configurations per model
+### Local (Per-Model) Configuration
 
-Using the same logic but inside the model class. It's possible to create a constant called `EXECUTION_TYPES` where we can add some types to be allowed only for that model or replace the generic options.
+Using the same logic but inside the model class adding the action to the respective constant.
 
-Example:
+* It's possible to allow (or change the options) adding the action on the key of the constant array `EXECUTION_TYPES`
+* It's also possible to block execution types for a specific model using the constants array `BLOCK_EXECUTION_TYPE`
 
 ```php
     const EXECUTION_TYPES = [
@@ -100,45 +108,75 @@ Example:
     ];
 ```
 
-It's also possible block some types to be executed in some models using the constant `BLOCK_EXECUTION_TYPES`. In this case, it's a simple array with the execution type inside.
+```php
+    const BLOCK_EXECUTION_TYPE = [
+        'show',
+    ];
+```
+
+## 2. Authentication requirement
+
+By default, all GET endpoints don't need authentication. To execute a PUT, POST, and DELETE authentication is required.
+
+Once again it's possible to configure generic or inside the model. The option is `'authentication'` and should be `true` or `false`. If `true` the authentication is needed, if `false` not.
 
 Example:
 
 ```php
-    const BLOCK_EXECUTION_TYPES = [
-        'store'
+    'execution_types' => [
+        'show' => [ 'authentication' => true ],
+        'store' => [ 'authentication' => false ],
     ];
 ```
-
-## 2. Authentication needed
-
-The need for authentication is configured in the execution type options inside the model or the configuration file `backend-engine.php`. The option `'authentication'` means the authentication is mandatory to execute that specific type. 
-
-Example:
-
-```php
-    const EXECUTION_TYPES = [
-        'store' => [ 'authentication' => true ],
-    ];
-```
-
-## 3. Profile allowed
-
-It's possible to allow only specific profiles to execute some types. ´super_admin´ profile is always allowed. If you want to block the `super_admin` profile, please use the complex rules.
-
-The option `'profiles'` must be an array with all allowed profiles inside. To run this validation, the authentication validation must be on.
-
-Example:
 
 ```php
     const EXECUTION_TYPES = [
-        'store' => [ 'authentication' => true, 'profiles' => ['school_admin'] ],
+        'show' => [ 'authentication' => true ],
+        'store' => [ 'authentication' => false ],
     ];
 ```
 
-## 4. Personalized validations
+## 3. User Profile Permissions
 
-Inside the model, it's possible to overwrite the function [`isAllowed`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php) and create some personalized validation per model. By default the function return `true`, if returns `false`, the execution is not allowed.
+By default, a `super_admin` can do all actions and can not be blocked. The GET actions are also allowed by default for all kind of profiles, PUT, POST, and DELETE are blocked by default.
+
+The option `'profiles'` must be an array with all allowed profiles inside. Only actions with authentication will be validated by profile.
+
+Example:
+
+```php
+    'execution_types' => [
+        'update' => [ 'authentication' => true, 'profiles' => ['update_admin'] ],
+    ];
+```
+
+```php
+    const EXECUTION_TYPES = [
+        'store' => [ 'authentication' => true, 'profiles' => ['create_admin'] ],
+    ];
+```
+
+## 4. Custom Validations
+
+Inside the model, it's possible to overwrite the function [`isAllowed`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php) and create some personalized validation per model. By default the function returns `true`, if returns `false`, the execution is not allowed.
+
+```
+    public static function isAllowed(
+        string $type,
+        Request $request,
+        string $modelClass,
+        string $modelName,
+        object | null $model,
+        string | null $relationClass,
+        string | null $relationName,
+        object | null $relationModel,
+        string $locale,
+        object | null $authUser,
+    ): bool {
+        // To be overwritten in the model.
+        return true;
+    }
+```
 
 # Request validation
 
