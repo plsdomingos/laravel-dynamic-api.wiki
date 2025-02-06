@@ -30,7 +30,7 @@ In general words we can say:
 - `complete` returns all fields, appends and the count with fields
 - `extensive` returns all fields, all appends and all with fields.
 
-By default, the [execution types](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Execution-types,-configuration-and-validations) outputs and return HTTP codes are:
+By default, the [execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) outputs and return HTTP codes are:
 
 - `index` returns the `simplified` field with the HTTP code 200
 - `show` returns the `complete` fields with the HTTP code 200
@@ -111,15 +111,15 @@ Example:
     const CADATA_FIELDS = ['description];
 ```
 
-## [Execution types](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Execution-types,-configuration-and-validations) output configurations
+## [Execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) output configurations
 
-It's possible to configure the kind of output is returned by default per execution type. It's possible to add the options `output:simplified`, `output:complete` or `output:extensive` inside the execution type options. Check the [execution types document](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Execution-types,-configuration-and-validations) to know more about that.
+It's possible to configure the kind of output is returned by default per execution type. It's possible to add the options `output:simplified`, `output:complete` or `output:extensive` inside the execution type options. Check the [execution types document](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) to know more about that.
 
 Inside the configuration field `backend-engine.php` 
 
 # Return types
 
-As explained before by default, the [execution types](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Execution-types,-configuration-and-validations) outputs and return HTTP codes are:
+As explained before by default, the [execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) outputs and return HTTP codes are:
 
 - `index` returns the `simplified` field with the HTTP code 200
 - `show` returns the `complete` fields with the HTTP code 200
@@ -142,6 +142,6 @@ Each function returns a different HTTP code.
 - `returnNotAcceptable` Return HTTP HTTP NOT ACCEPTABLE (406).
 - `returnUnprocessableEntity` Return HTTP UNPROCESSABLE ENTITY (422).
 
-## [Execution types](https://github.com/eduwo/eduwo.ch-api-backend/wiki/Execution-types,-configuration-and-validations) output configurations
+## [Execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) output configurations
 
 It's possible to configure the HTTP code to be returned by default or for a specific model per execution type. It's possible to add the options `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable` and `return:unprocessable_entiry`.
