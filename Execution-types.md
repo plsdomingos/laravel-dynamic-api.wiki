@@ -325,7 +325,7 @@ The `'profiles'` option restricts access to specific fields based on user roles.
 
 By default, `index`, `bulkUpdate`, `relationIdex`, and `relationBulkUpdate` actions return a `simplified` output, while actions like `show`, `store`, `update`, `destroy``relationShow`, `relationUpdate`, `relationStore`, and `relationDestroy` return a `complete` output. 
 
-You can configure the type of output returned for each execution type using `output:simplified`, `output:complete` or `output:extensive`. For more information, refer to the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
+You can configure the type of output returned for each execution type using `output:simplified`, `output:complete` or `output:extensive`. For more information, refer to the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Output-and-Returns).
 
 `laravel-dynamic-api.php`
 ```php
@@ -343,7 +343,7 @@ Locally in the model:
 
 # HTTP codes
 
-You can define the HTTP return code for each execution type using the `return` option. Available options are: `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable`, and `return:unprocessable_entiry`. For more information, read the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
+You can define the HTTP return code for each execution type using the `return` option. Available options are: `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable`, and `return:unprocessable_entiry`. For more information, read the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Output-and-Returns).
 
 `laravel-dynamic-api.php`
 ```php
