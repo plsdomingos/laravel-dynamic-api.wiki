@@ -43,9 +43,9 @@ RESTFull APIs for relations:
 
 The [`validateExecution`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Traits/EngineValidationFunctions.php) function is called within the constructor of the [ControllerExecution](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Controllers/ControllerExecution.php). This function performs 4 key validations:
 
-1. **Execution Type Allowed** – Checks if the execution type is allowed. By default, index and show are allowed.
-2. **Authentication Requirement** – Verifies if authentication is required to execute the action. By default, no authentication is needed.
-3. **User Profile Permissions** – Determines if the user's profile is allowed to execute the action. This validation is applied only if authentication is required. The super_admin profile is always allowed. By default, index and show actions are allowed for all profiles.
+1. **Execution Type Allowed** – Checks if the execution type is allowed. By default, GET methods are allowed.
+2. **Authentication Requirement** – Checks if authentication is required to execute the action. By default, GET methods don't need authentication.
+3. **User Profile Permissions** – Ensures the user’s profile is permitted to execute the action. This is checked only if authentication is required. The `super_admin` profile is always allowed.By default, GET methods are allowed for all profiles.
 4. **Custom Validations** – Validations defined by the user and configured within the model.
 
 Execute validations can be configured generically or specifically by type per model. Below it's possible to see how to configure these validations
@@ -57,13 +57,13 @@ Execution types can be configured in two ways:
 * **Generic Configuration** – Defined in the `laravel-dynamic-api.php` configuration file, applying to all models.
 * **Local (Per-Model) Configuration** – Defined inside individual models, overriding the generic settings.
 
-By default all GET endpoints are allowed. PUT, POST, and DELETE are blocked.
+By default, all GET endpoints are allowed without any restriction. PUT, POST, and DELETE can be executed if the user is authenticated and the profile is `super_admin`.
+
+In both ways to configure the execution type the name of the action must be the key of the array
 
 ### Generic configuration
 
-The generic way to allow execution types is using the `laravel-dynamic-api.php` configuration file.
-
-* To allow some execution type, the name of the action must be a key of the array `execution_types`.
+The generic way to allow execution types is using the `laravel-dynamic-api.php` configuration file and the variable `execution_types`.
 
 Example: 
 
@@ -102,6 +102,8 @@ Using the same logic but inside the model class adding the action to the respect
 * It's possible to allow (or change the options) adding the action on the key of the constant array `EXECUTION_TYPES`
 * It's also possible to block execution types for a specific model using the constants array `BLOCK_EXECUTION_TYPE`
 
+NOTE: If the action is not configured inside the model, it uses the generic configuration.
+
 ```php
     const EXECUTION_TYPES = [
         'store' => [ /** OPTIONS */ ],
@@ -116,9 +118,11 @@ Using the same logic but inside the model class adding the action to the respect
 
 ## 2. Authentication requirement
 
-By default, all GET endpoints don't need authentication. To execute a PUT, POST, and DELETE authentication is required.
+By default, all `GET` endpoints don't need authentication. To execute a `PUT`, `POST`, and `DELETE` authentication is required.
 
-Once again it's possible to configure generic or inside the model. The option is `'authentication'` and should be `true` or `false`. If `true` the authentication is needed, if `false` not.
+Authentication can be configured globally or locally in the model. The option is `'authentication'`, and it should be either `true` or `false`. If `true`, authentication is required; if `false`, it is not.
+
+If the option `'authentication'` is not included, the default value is used.
 
 Example:
 
@@ -138,18 +142,20 @@ Example:
 
 ## 3. User Profile Permissions
 
-By default, a `super_admin` can do all actions and can not be blocked. The GET actions are also allowed by default for all kind of profiles, PUT, POST, and DELETE are blocked by default.
+By default, a `super_admin` profile can perform any actions and cannot be blocked. The `GET` actions are allowed by default for all profiles, while `PUT`, `POST`, and `DELETE` actions are blocked by default.
 
-The option `'profiles'` must be an array with all allowed profiles inside. Only actions with authentication will be validated by profile.
+The option `'profiles'` should be an arraycontaining the allowed profiles for each action. This is validated only for actions that require authentication.
 
-Example:
+If the option `'profiles'` is not included, the default value is used.
 
+`laravel-dynamic-api.php`
 ```php
     'execution_types' => [
         'update' => [ 'authentication' => true, 'profiles' => ['update_admin'] ],
     ];
 ```
 
+Locally in the model:
 ```php
     const EXECUTION_TYPES = [
         'store' => [ 'authentication' => true, 'profiles' => ['create_admin'] ],
@@ -158,8 +164,9 @@ Example:
 
 ## 4. Custom Validations
 
-Inside the model, it's possible to overwrite the function [`isAllowed`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php) and create some personalized validation per model. By default the function returns `true`, if returns `false`, the execution is not allowed.
+Inside the model, you can override the [`isAllowed`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php) function to create custom validations for each model. By default, this function returns `true`, allowing execution; if it returns `false`, the action will not be executed.
 
+Function:
 ```
     public static function isAllowed(
         string $type,
@@ -180,68 +187,61 @@ Inside the model, it's possible to overwrite the function [`isAllowed`](https://
 
 # Request validation
 
-Before executing any function the request is validated. By default, PUT, and POST actions have mandatory rules.
+Before executing any function, the request is validated. By default, `PUT`, and `POST` actions have mandatory validation rules.
 
-It's possible to define if the rules are mandatory or not per execution type using the execution types options.
+You can define whether rules are mandatory or not per execution type using the `'mandatory_rules'` option. If `true`, rules are required; if `false`, it is not.
 
-The option is `'mandatory_rules'` and it should be `true` or `false`. This blocks the developers allow some actions without rules.
-
-Example:
-
+`laravel-dynamic-api.php`
 ```php
     'execution_types' => [
         'put' => [ 'authentication' => true, 'profiles' => ['update_admin'], 'mandatory_rules' => false ],
     ];
 ```
 
+Locally in the model:
 ```php
     const EXECUTION_TYPES = [
         'store' => [ 'authentication' => true, 'profiles' => ['store_admin'], 'mandatory_rules' => true ],
     ];
 ```
 
-The constant to define the validation rules is `VALIDATION_RULES` and needs to be defined model by model. It's not possible to define the rules globally.
+The validation rules are defined using the `VALIDATION_RULES` constant, which must be defined per model. Global validation rules are not supported.
 
-The validations rules include three different groups of validations:
+Validation rules in Laravel Dynamic API are categorized into three groups:
 
-1. **Laravel Rules** - Laravel includes a lot of [validation rules](https://laravel.com/docs/11.x/validation). All of them can be defined in our validation rules
-2. **Specific Rules** - It's possible to customize rules per field
-3. **Profiles** - By `super_admin` can store or update all fields. To allow that for other profiles it's necessary to configure that field by field.
+1. **Laravel Rules** – Laravel provides a wide range of [built-in validation rules](https://laravel.com/docs/11.x/validation). All of them can be defined within our validation rules.
+2. **Specific Rules** – Custom rules can be applied to individual fields based on specific conditions.
+3. **Profiles** – By default, the `super_admin` role can store or update all fields. To grant access to other profiles, each field must be explicitly configured.
 
-## 1. Validation rules
+## 1. Laravel rules
 
-To know more about validation rules, please read Laravel documentation about [validation rules](https://laravel.com/docs/11.x/validation). If you use only Laravel validation rules you can add directly to the field without any extra parameters. For example the that two configurations do exactly the same:
+To learn and understand validation rules, please read Laravel documentation about [validations](https://laravel.com/docs/11.x/validation). If you use only Laravel validations you can add directly to the field without any extra parameters.
 
 ```php
-    const VALIDATION_RULES = [
-        'store' =>
-        [
-            'name' => ['laravel_rules' => ['required|string']],
-        ]
-    ];
+const VALIDATION_RULES = [
+    'store' => [
+        'name' => ['laravel_rules' => ['required|string']],
+    ]
+];
 ```
 
+Or:
+
 ```php
-    const VALIDATION_RULES = [
-        'store' =>
-        [
-            'name' => 'required|string',
-        ]
-    ];
+const VALIDATION_RULES = [
+    'store' => [
+        'name' => 'required|string',
+    ]
+];
 ```
 
 ## 2. Specific rules
 
-It's possible to create specific rules generic or specific per model. At this moment only one rule is defined generic:
+Specific rules can be defined globally or locally within a model. Currently, only one global rule is provided: `unique_locale`, which ensures that a field’s value is unique across different locales.
 
-- `unique_locale`: This rule guarantees the field is not created or updated with the same value as others in the database
+To define custom specific rules, override the [`generateSpecificRules`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php), function in the model. For example, to prevent URLs in a field (except for `super_admin` users), use the following logic:
 
-To create a specific rule in the model. The function [`generateSpecificRules`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Models/Model.php), must be overwritten inside the model.
-
-For example, if you want to create a rule to disallow URLs in a specific field when the field changes except for super admins, you can create the rule like this:
-
-MyModel.php
-
+Locally in the model:
 ```php
     const VALIDATION_RULES = [
         'store' =>
@@ -308,9 +308,7 @@ class DisallowURLs implements ValidationRule
 
 ## 3. Profiles
 
-This option removes some fields from the data if the user doesn't have the corresponding role. Leaving the option empty means only the `super_admin` can use that field.
-
-With this configuration, we make sure the field `premium` will not be updated if the authenticated user is not a `super_admin` even if it's sent on the request.
+The `'profiles'` option restricts access to specific fields based on user roles. If a user does not belong to the specified profile, the field is removed from the request data before execution. By default, only `super_admin` can modify all fields.
 
 ```php
     const VALIDATION_RULES = [
@@ -325,18 +323,18 @@ With this configuration, we make sure the field `premium` will not be updated if
 
 # Retunred output
 
-By default, `index`, `bulkUpdate`, `relationIdex`, and `relationBulkUpdate` action returns a simplified output, `show`, `store`, `update`, `destroy``relationShow`, `relationUpdate`, `relationStore`, and `relationDestroy` returns a complete output. 
+By default, `index`, `bulkUpdate`, `relationIdex`, and `relationBulkUpdate` actions return a `simplified` output, while actions like `show`, `store`, `update`, `destroy``relationShow`, `relationUpdate`, `relationStore`, and `relationDestroy` return a `complete` output. 
 
-It's possible to define with kind of output is returned per execution type with the options `output:simplified`, `output:complete` or `output:extensive`. Know more about outputs by reading the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
+You can configure the type of output returned for each execution type using `output:simplified`, `output:complete` or `output:extensive`. For more information, refer to the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
 
-You can configure locally and generic 
-
+`laravel-dynamic-api.php`
 ```php
     'execution_types' => [
         'show' => [ 'output:simplified' ],
     ];
 ```
 
+Locally in the model:
 ```php
     const EXECUTION_TYPES = [
         'index' => [ 'output:complete' ],
@@ -345,16 +343,16 @@ You can configure locally and generic
 
 # HTTP codes
 
-It's possible to define the return HTTP code defining the option `return` per execution type. The available options are: `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable` and `return:unprocessable_entiry`. Know more about return codes by reading the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
+You can define the HTTP return code for each execution type using the `return` option. Available options are: `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable`, and `return:unprocessable_entiry`. For more information, read the [output and return document](https://github.com/plsdomingos/laravel-dynamic-api/wiki).
 
-You can configure locally and generic 
-
+`laravel-dynamic-api.php`
 ```php
     'execution_types' => [
         'store' => [ 'output:ok' ],
     ];
 ```
 
+Locally in the model:
 ```php
     const EXECUTION_TYPES = [
         'index' => [ 'output:forbidden' ],
