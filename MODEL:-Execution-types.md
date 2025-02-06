@@ -43,9 +43,9 @@ RESTFull APIs for relations:
 
 The [`validateExecution`](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Traits/EngineValidationFunctions.php) function is called within the constructor of the [ControllerExecution](https://github.com/plsdomingos/laravel-dynamic-api/blob/main/src/Controllers/ControllerExecution.php). This function performs 4 key validations:
 
-1. **Execution Type Allowed** – Checks if the execution type is allowed. By default, GET methods are allowed.
-2. **Authentication Requirement** – Checks if authentication is required to execute the action. By default, GET methods don't need authentication.
-3. **User Profile Permissions** – Ensures the user’s profile is permitted to execute the action. This is checked only if authentication is required. The `super_admin` profile is always allowed.By default, GET methods are allowed for all profiles.
+1. **Execution Type Allowed** – Checks if the execution type is allowed. By default, `GET` methods are allowed.
+2. **Authentication Requirement** – Checks if authentication is required to execute the action. By default, `GET` methods don't need authentication.
+3. **User Profile Permissions** – Ensures the user’s profile is permitted to execute the action. This is checked only if authentication is required. The `super_admin` profile is always allowed.By default, `GET` methods are allowed for all profiles.
 4. **Custom Validations** – Validations defined by the user and configured within the model.
 
 Execute validations can be configured generically or specifically by type per model. Below it's possible to see how to configure these validations
@@ -57,7 +57,7 @@ Execution types can be configured in two ways:
 * **Generic Configuration** – Defined in the `laravel-dynamic-api.php` configuration file, applying to all models.
 * **Local (Per-Model) Configuration** – Defined inside individual models, overriding the generic settings.
 
-By default, all GET endpoints are allowed without any restriction. PUT, POST, and DELETE can be executed if the user is authenticated and the profile is `super_admin`.
+By default, all `GET` endpoints are allowed without any restriction. `PUT`, `POST`, and `DELETE` can be executed if the user is authenticated and the profile is `super_admin`.
 
 In both ways to configure the execution type the name of the action must be the key of the array
 
@@ -194,7 +194,7 @@ You can define whether rules are mandatory or not per execution type using the `
 `laravel-dynamic-api.php`
 ```php
     'execution_types' => [
-        'put' => [ 'authentication' => true, 'profiles' => ['update_admin'], 'mandatory_rules' => false ],
+        'update' => [ 'authentication' => true, 'profiles' => ['update_admin'], 'mandatory_rules' => false ],
     ];
 ```
 
