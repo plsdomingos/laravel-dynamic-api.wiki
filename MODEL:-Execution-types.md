@@ -45,8 +45,8 @@ The [`validateExecution`](https://github.com/plsdomingos/laravel-dynamic-api/blo
 
 1. **Execution Type Allowed** – Checks if the execution type is allowed. By default, index and show are allowed.
 2. **Authentication Requirement** – Verifies if authentication is required to execute the action. By default, no authentication is needed.
-User Profile Permissions – Determines if the user's profile is allowed to execute the action. This validation is applied only if authentication is required. The super_admin profile is always allowed. By default, index and show actions are allowed for all profiles.
-Custom Validations – Validations defined by the user and configured within the model.
+3. **User Profile Permissions** – Determines if the user's profile is allowed to execute the action. This validation is applied only if authentication is required. The super_admin profile is always allowed. By default, index and show actions are allowed for all profiles.
+4. **Custom Validations** – Validations defined by the user and configured within the model.
 
 Execute validations can be configured generically or specifically by type per model. Below it's possible to see how to configure these validations
 
