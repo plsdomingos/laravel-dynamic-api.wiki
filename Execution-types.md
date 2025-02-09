@@ -321,7 +321,7 @@ The `'profiles'` option restricts access to specific fields based on user roles.
     ];
 ```
 
-# Retunred output
+# Returned output
 
 By default, `index`, `bulkUpdate`, `relationIdex`, and `relationBulkUpdate` actions return a `simplified` output, while actions like `show`, `store`, `update`, `destroy``relationShow`, `relationUpdate`, `relationStore`, and `relationDestroy` return a `complete` output. 
 
