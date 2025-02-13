@@ -1,18 +1,18 @@
 # Scope
 
-Document scope is to explain how outputs work and how to configure the outputs and the return HTTP codes.
+This document explains how outputs work, how to configure them, and how to manage HTTP return codes in the Laravel Dynamic API.
 
-# Outputs formats
+# Output Formats
 
-The engine is ready to accept and return JSON and XML. JSON is accepted and returned by default, to send and return XML values it's necessary to put on the request header the parameter:
+The API supports both JSON and XML formats for requests and responses. By default, JSON is used. To send and receive XML, you must include the following header in your request:
 
 ```
-accept: application/xml
+Accept: application/xml
 ```
 
-It's possible to control wicht models are ready to read or accept XML using the variable `accept_xml` inside the `backend-engine.php` configuration file.
+You can control which models support XML by configuring the `accept_xml` variable in the `laravel-dynamic-api.php` configuration file.
 
-This field is mandatory but accepts the value `'*'`, which means all models accept XML.
+This field is mandatory but accepts `'*'` to enable XML support for all models.
 
 ```php
     'accept_xml' => [
@@ -20,128 +20,259 @@ This field is mandatory but accepts the value `'*'`, which means all models acce
     ],
 ```
 
-# Output types
+# Output Types
 
-Existing three types of outputs: `simplified`, `complete` and `extensive`.
+There are three types of outputs: `simplified`, `complete`, and `extensive`.
 
-In general words we can say:
+- `simplified`: Returns only the configured fields.
+- `complete`: Returns all fields, all appended fields, and relationship counts.
+- `extensive`: Returns all fields, all appended fields, and all relationships.
 
-- `simplified` only returns the configured fields
-- `complete` returns all fields, appends and the count with fields
-- `extensive` returns all fields, all appends and all with fields.
+## Default Execution Types and HTTP Codes
 
-By default, the [execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) outputs and return HTTP codes are:
+By default, execution types return the following outputs and HTTP codes:
 
-- `index` returns the `simplified` field with the HTTP code 200
-- `show` returns the `complete` fields with the HTTP code 200
-- `store` returns the `complete` fields with the HTTP code 204
-- `update` returns the `complete` fields with the HTTP code 204
-- `destroy` returns the `simplified` fields with the HTTP code 200
+| Execution | Output | HTTP Code |
+| - | - | - |
+| `index` | `simplified` | 200 |
+| `show` | `complete` | 200 |
+| `store` | `complete` | 204 |
+| `update` | `complete` | 204 |
+| `destroy` | `simplified` | 200 |
+| `bulkUpdate` | `simplified` | 200 |
+| `bulkDestroy` | `simplified` | 200 |
+| `relationIndex` | `simplified` | 200 |
+| `relationShow` | `complete` | 200 |
+| `relationUpdate` | `complete` | 204 |
+| `relationStore` | `complete` | 204 |
+| `relationBulkUpdate` | `simplified` | 200 |
+| `relationBulkDestroy` | `simplified` | 200 |
+| `relationDestroy` | `simplified` | 200 |
+| `function` | Custom Output | 200 |
+| `functionModel` | Custom Output | 200 |
+| `relationFunction` | Custom Output | 200 |
+| `relationFunctionModel` | Custom Output | 200 |
 
-# Output configurations
+# Output Configuration
 
-It's possible to add or remove fields from the outputs. Before read this make sure that you read the document about the [model configuration](www.XXXXXXXXXXXXXXXXXXXXXXX.com)
+You can customize which fields are included in the outputs. Before proceeding, ensure you have read the [model configuration guide](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Create-&-Configure).
 
-## Simplified
+## Simplified Output
 
-The `simplified` output is configured inside the model using 4 array constants `SIMPLIFIED_FIELDS`, `SIMPLIFIED_VISIBLE_FIELDS`, `SIMPLIFIED_WITH_FIELDS` and `SIMPLIFIED_WITH_COUNT_FIELDS`.
+The `simplified` output is defined in the model using three constants:
 
-- `SIMPLIFIED_FIELDS` - The desired fields to return that are in the constant `FIELDS`.
-- `SIMPLIFIED_VISIBLE_FIELDS` - The desired fields to return that are in the constants `TRANSLATED_FIELDS` and/or `APPEND_FIELDS`.
-- `SIMPLIFIED_WITH_FIELDS` - The desired relations to return that are in the constant `WITH_FIELDS`.
-- `SIMPLIFIED_WITH_COUNT_FIELDS` - The desired relations count to return that are in the constant `WITH_FIELDS`.
+- `SIMPLIFIED_FIELDS`: Specifies which fields to return from `FIELDS` and `APPEND_FIELDS`.
+- `SIMPLIFIED_WITH_FIELDS`: Specifies which relations to return from `WITH_FIELDS`.
+- `SIMPLIFIED_WITH_COUNT_FIELDS`: Specifies which relationship counts to return from `WITH_FIELDS`.
 
-Example:
-```php
-    const SIMPLIFIED_FIELDS = ['id', 'created_at'];
+## Complete Output
 
-    const SIMPLIFIED_VISIBLE_FIELDS = ['name', 'public_url'];
+The `complete` output is defined using two constants:
 
-    const SIMPLIFIED_WITH_FIELDS = [];
+- `COMPLETE_WITH_FIELDS`: Specifies which relations to include from `WITH_FIELDS`.
+- `COMPLETE_HIDDEN_FIELDS`: Specifies which fields should be hidden.
 
-    const SIMPLIFIED_WITH_COUNT_FIELDS = ['experts'];
-```
+By default, all fields, translations, appended values, and counts are included.
 
-## Complete
+## Extensive Output
 
-The `complete` output is configured inside the model using 2 array constants `COMPLETE_WITH_FIELDS` and `COMPLETE_HIDDEN_FIELDS`. Because the fields, translations, appends and counts are included by default, it's only necessary to add the with fields and the hidden fields if we want to hide something.
+The `extensive` output is defined using one constant:
 
-- `COMPLETE_WITH_FIELDS` - The desired relations to return that are in the constant `WITH_FIELDS`.
-- `COMPLETE_HIDDEN_FIELDS` - The fields to hide from the output.
+- `EXTENSIVE_HIDDEN_FIELDS`: Specifies which fields should be hidden.
 
-Example:
+By default, all fields, translations, appended values, counts, and relationships are included.
 
-```php
-    const COMPLETE_WITH_FIELDS = ['courses'];
+> ⚠️ **Warning**: Using `extensive` output may cause performance issues due to the large amount of data returned.
 
-    const COMPLETE_HIDDEN_FIELDS = ['public_email'];
-```
-
-## Extensive
-
-The `extensive` output is configured inside the model using 1 array constant `EXTENSIVE_HIDDEN_FIELDS`. Because the fields, translations, appends, counts and with are included by default, it's only necessary to hidden fields if we want to hide something.
-
-This output can cause big performance issues.
-
-Example:
-
-```php
-    const EXTENSIVE_HIDDEN_FIELDS= ['name', 'experts_count', 'courses'];
-```
-
-## Other output configurations
-
-### Always hidden
-
-Some fields we don't want to return event configured to be returned, for example, the user's email. Inside the model, it's possible to configure that using the constant `ALWAYS_HIDDEN`. This constant is ignored if the user is a `super_admin`.
-
-Example:
+# Example Configuration
 
 ```php
-    const ALWAYS_HIDDEN = ['email', 'phone'];
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use LaravelDynamicApi\Models\Model;
+
+class Example extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = Example::FIELDS;
+    const FIELDS = [
+        ...Model::FIELDS,
+        ...Example::TRANSLATED_FIELDS,
+        'id',
+        'email',
+        'premium',
+    ];
+    protected $translatedAttributes = Example::TRANSLATED_FIELDS;
+    const TRANSLATED_FIELDS = [
+        ...Model::TRANSLATED_FIELDS,
+        'name',
+    ];
+
+    protected $appends = Example::APPEND_FIELDS;
+    const APPEND_FIELDS = [
+        ...Model::APPEND_FIELDS,
+        'name_and_email',
+        'is_updated',
+    ];
+
+    protected $casts = Example::CAST;
+    const CAST = [
+        ...Model::CAST,
+        'premium' => 'boolean',
+    ];
+
+    const WITH_FIELDS = [
+        ...Model::WITH_FIELDS,
+        'example_belongs_to',
+        'example_has_many',
+    ];
+
+    protected $attributes = [
+        'premium' => false,
+    ];
+
+    // SIMPLIFIED
+    const SIMPLIFIED_FIELDS = [
+        ...Model::SIMPLIFIED_FIELDS,
+        ...Example::FIELDS,
+        'name_and_email'
+    ];
+
+    // COMPLETE
+    const COMPLETE_HIDDEN_FIELDS = [
+        ...Model::COMPLETE_HIDDEN_FIELDS,
+        'email',
+    ];
+    const COMPLETE_WITH_FIELDS = [
+        ...Model::COMPLETE_WITH_FIELDS,
+        'example_belongs_to'
+    ];
+
+    // EXTENSIVE
+    const EXTENSIVE_HIDDEN_FIELDS = [
+        ...Model::EXTENSIVE_HIDDEN_FIELDS,
+        'example_belongs_to_count'
+    ];
+
+    // APPENDS
+    public function getNameAndEmailAttribute(): string
+    {
+        return $this->name . ' <' . $this->email . '>';
+    }
+
+    public function getIsUpdatedlAttribute(): bool
+    {
+        return $this->updated_at > Carbon::today()->subMonths(6);
+    }
+
+    // RELATIONS
+    public function example_belongs_to(): BelongsTo
+    {
+        return $this->belongsTo(ExampleBelongsTo::class);
+    }
+
+    public function example_has_many(): HasMany
+    {
+        return $this->hasMany(ExampleHasMany::class);
+    }
+}
 ```
 
-### CADATA fields
+### Example API Responses
 
-Because the engine is ready to return XML, it's necessary to tell what fields are CADATA, for example, the descriptions usually have HTML tags, those fields need to be in this constant in order to return in a good format. The constant name is `CADATA_FIELDS`.
+#### `GET /api/example`
 
-Example:
+```json
+[
+    {
+        "id": 1,
+        "email": "example1@example.com",
+        "premium": true,
+        "name": "example 1",
+        "name_and_email": "example 1 <example1@example.com>"
+    }
+]
+```
+
+#### `GET /api/example/1`
+
+```json
+{
+    "id": 1,
+    "premium": true,
+    "name": "example 1",
+    "name_and_email": "example 1 <example1@example.com>",
+    "example_belongs_to_count": 5,
+    "example_has_many": 2,
+    "example_belongs_to": { [... ] }
+}
+```
+
+#### `GET /api/example/1?output=extensive`
+
+```json
+{
+    "id": 1,
+    "premium": true,
+    "name": "example 1",
+    "name_and_email": "example 1 <example1@example.com>",
+    "example_has_many": 2,
+    "example_belongs_to": { [... ] },
+    "example_has_many_to": { [... ] }
+}
+```
+
+# Additional Output Configurations
+
+### Always Hidden Fields
+
+Some fields should always be hidden, even if explicitly requested. You can configure them using the `ALWAYS_HIDDEN` constant. This restriction is ignored for `super_admin` users.
 
 ```php
-    const CADATA_FIELDS = ['description];
+const ALWAYS_HIDDEN = ['email'];
 ```
 
-## [Execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) output configurations
+### CDATA Fields (For XML Output)
 
-It's possible to configure the kind of output is returned by default per execution type. It's possible to add the options `output:simplified`, `output:complete` or `output:extensive` inside the execution type options. Check the [execution types document](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) to know more about that.
+Certain fields, such as those containing HTML, need to be wrapped in CDATA when returning XML. Define these fields using `CDATA_FIELDS`.
 
-Inside the configuration field `backend-engine.php` 
+```php
+const CDATA_FIELDS = ['description'];
+```
 
-# Return types
+# Execution Type Output Configuration
 
-As explained before by default, the [execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) outputs and return HTTP codes are:
+You can specify a default output type for each execution type by adding `output:simplified`, `output:complete`, or `output:extensive` in the execution type options. See the [execution types guide](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types#returned-output) for more details.
 
-- `index` returns the `simplified` field with the HTTP code 200
-- `show` returns the `complete` fields with the HTTP code 200
-- `store` returns the `complete` fields with the HTTP code 204
-- `update` returns the `complete` fields with the HTTP code 204
-- `destroy` returns the `simplified` fields with the HTTP code 200
+# HTTP Codes
 
-It's possible to configure this generic or by model using the available return functions.
+Each request returns an HTTP code. You can override the default codes for execution types in the configuration. See the [execution types guide](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types#http-codes) for details.
 
-## Available return Functions
+## Return Functions
 
-Each function returns a different HTTP code.
+To ensure proper responses, use the predefined return functions:
 
-- `returnOk` Return HTTP OK (200).
-- `returnCreate` Return HTTP CREATED (201).
-- `returnBadRequest` Return HTTP BAD REQUEST (400).
-- `returnUnauthorized` Return HTTP UNAUTHORIZED (401).
-- `returnForbidden` Return HTTP FORBIDDEN (403).
-- `returnNotFound` Return HTTP HTTP NOT FOUND (404).
-- `returnNotAcceptable` Return HTTP HTTP NOT ACCEPTABLE (406).
-- `returnUnprocessableEntity` Return HTTP UNPROCESSABLE ENTITY (422).
+- `returnOk()` → HTTP 200 OK
+- `returnCreate()` → HTTP 201 Created
+- `returnBadRequest()` → HTTP 400 Bad Request
+- `returnUnauthorized()` → HTTP 401 Unauthorized
+- `returnForbidden()` → HTTP 403 Forbidden
+- `returnNotFound()` → HTTP 404 Not Found
+- `returnNotAcceptable()` → HTTP 406 Not Acceptable
+- `returnUnprocessableEntity()` → HTTP 422 Unprocessable Entity
 
-## [Execution types](https://github.com/plsdomingos/laravel-dynamic-api/wiki/Execution-types) output configurations
+# Customizing HTTP Codes
 
-It's possible to configure the HTTP code to be returned by default or for a specific model per execution type. It's possible to add the options `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable` and `return:unprocessable_entiry`.
+You can configure the default HTTP response codes for each execution type using options such as `return:ok`, `return:create`, `return:bad_request`, `return:unauthorized`, `return:forbidden`, `return:not_found`, `return:not_acceptable`, and `return:unprocessable_entity`.
+
+---
+
+This revision improves clarity, corrects grammar, and makes the document easier to understand while maintaining technical accuracy. Let me know if you need further refinements!
+
