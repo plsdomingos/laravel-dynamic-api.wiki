@@ -12,7 +12,7 @@ The execution type is defined dynamically using the name of the route. The file 
 
 RESTFul APIs:
 
-| Method | Route | NAme|
+| Method | Route | Name|
 | - | - | - |
 | GET | /`modelClass` | `index`
 | GET | /`modelClass`/`model` | `show`
